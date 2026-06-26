@@ -1,0 +1,51 @@
+name: focus-dev
+
+# Development stack: runs the Vite dev server with hot-module reload, with the
+# source bind-mounted into the container.
+#   docker compose -f docker-compose.dev.yml up
+#
+# The container's node_modules (installed for the image's musl/arch) is preserved
+# by an anonymous volume so it isn't shadowed by the host's node_modules.
+#
+# On every start the container runs `bun install`, so packages added to
+# package.json/bun.lock are picked up by a plain restart — no image rebuild and
+# no --renew-anon-volumes needed. The install is near-instant when nothing
+# changed, and the download cache is persisted in the `bun-cache` volume.
+# (You still need --build if the Dockerfile or base image itself changes.)
+#
+# This container intentionally runs with relaxed isolation (it must write to the
+# bind-mounted source for HMR), so it is published on loopback only — the dev
+# server isn't reachable from the LAN. (Production runs on Vercel, not here.)
+
+services:
+  web:
+    build:
+      context: .
+      dockerfile: Dockerfile
+      target: deps
+    image: focus:dev
+    container_name: focus-dev
+    # Install any missing/updated deps into the node_modules volume, then hand
+    # off (exec) to the dev server so it runs as PID 1 and receives signals.
+    command: ["sh", "-c", "bun install && exec bun run dev --host 0.0.0.0 --port 5173"]
+    ports:
+      - "127.0.0.1:${FOCUS_DEV_PORT:-5173}:5173"
+    volumes:
+      - .:/app
+      - /app/node_modules
+      - bun-cache:/root/.bun/install/cache
+      # docker-outside-of-docker: share the host's Docker daemon so the `docker`
+      # CLI inside the devcontainer drives the host engine (no nested daemon, no
+      # privileged container). NOTE: mounting the socket grants this container
+      # root-equivalent control of the host daemon — acceptable for local dev
+      # only; never mount it in a deployed/shared environment.
+      - /var/run/docker.sock:/var/run/docker.sock
+    security_opt:
+      - no-new-privileges:true
+    environment:
+      # Enable file-watch polling if HMR misses changes through the bind mount
+      # (needed on some macOS/Windows hosts; harmless on Linux).
+      CHOKIDAR_USEPOLLING: "${CHOKIDAR_USEPOLLING:-false}"
+
+volumes:
+  bun-cache:

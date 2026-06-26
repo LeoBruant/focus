@@ -1,0 +1,39 @@
+# Keep the build context small and free of secrets/local state.
+# Everything the image needs is reinstalled/regenerated inside the build stage.
+
+# Dependencies — reinstalled from the lockfile in-image
+node_modules
+
+# Build artifacts & SvelteKit-generated output
+.svelte-kit
+build
+.output
+.vercel
+.netlify
+.wrangler
+vite.config.js.timestamp-*
+vite.config.ts.timestamp-*
+
+# Docker / compose (not needed inside the image)
+Dockerfile
+.dockerignore
+docker-compose*.yml
+
+# Version control, editor & OS cruft
+.git
+.gitignore
+.vscode
+.idea
+.DS_Store
+Thumbs.db
+
+# Environment & secrets — never bake these into a layer
+.env
+.env.*
+!.env.example
+!.env.test
+
+# Docs & tooling not required to build the app
+README.md
+Makefile
+*.log

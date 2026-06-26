@@ -1,0 +1,61 @@
+{
+	"name": "focus",
+	"dockerComposeFile": [
+		"../docker-compose.dev.yml"
+	],
+	"service": "web",
+	"workspaceFolder": "/app",
+	"overrideCommand": true,
+	"shutdownAction": "stopCompose",
+	"onCreateCommand": "apk add --no-cache docker-cli git gnupg make nodejs openjdk21-jre-headless zsh && { [ -d ~/zsh-syntax-highlighting ] || git clone --depth 1 https://github.com/zsh-users/zsh-syntax-highlighting ~/zsh-syntax-highlighting; } && git config --global --add safe.directory /app",
+	"forwardPorts": [5173],
+	"postStartCommand": "bun install && bun run dev --host 0.0.0.0 --port 5173",
+	"mounts": [
+		"source=${localEnv:HOME}/.gnupg,target=/root/.gnupg,type=bind,consistency=cached",
+		"source=${localEnv:HOME}/.oh-my-zsh,target=/root/.oh-my-zsh,type=bind,consistency=cached",
+		"source=${localEnv:HOME}/.p10k.zsh,target=/root/.p10k.zsh,type=bind,consistency=cached",
+		"source=${localEnv:HOME}/.zshrc,target=/root/.zshrc,type=bind,consistency=cached",
+		"source=${localEnv:SSH_AUTH_SOCK},target=/ssh-agent,type=bind"
+	],
+	"customizations": {
+		"vscode": {
+			"settings": {
+				"terminal.integrated.profiles.linux": {
+					"zsh": {
+						"path": "zsh"
+					}
+				},
+				"sonarlint.ls.javaHome": "/usr/lib/jvm/java-21-openjdk"
+			},
+			"extensions": [
+				"formulahendry.auto-rename-tag",
+				"deque-systems.vscode-axe-linter",
+				"catppuccin.catppuccin-vsc",
+				"catppuccin.catppuccin-vsc-icons",
+				"anthropic.claude-code",
+				"adpyke.codesnap",
+				"naumovs.color-highlight",
+				"ms-azuretools.vscode-containers",
+				"usernamehw.errorlens",
+				"dbaeumer.vscode-eslint",
+				"ctcuff.font-preview",
+				"eamodio.gitlens",
+				"lokalise.i18n-ally",
+				"antfu.iconify",
+				"kisstkondoros.vscode-gutter-preview",
+				"wix.vscode-import-cost",
+				"oderwat.indent-rainbow",
+				"davidanson.vscode-markdownlint",
+				"esbenp.prettier-vscode",
+				"yoavbls.pretty-ts-errors",
+				"selemondev.vscode-shadcn-svelte",
+				"sonarsource.sonarlint-vscode",
+				"richie5um2.vscode-sort-json",
+				"svelte.svelte-vscode",
+				"jock.svg",
+				"bradlc.vscode-tailwindcss",
+				"celianriboulet.webvalidator"
+			]
+		}
+	}
+}

@@ -1,0 +1,281 @@
+@import 'tailwindcss';
+
+/* Fonts — bundled locally via @fontsource (no network dependency) */
+@import '@fontsource-variable/inter';
+@import '@fontsource/jetbrains-mono/400.css';
+@import '@fontsource/jetbrains-mono/500.css';
+@import '@fontsource/jetbrains-mono/700.css';
+@import '@fontsource/jetbrains-mono/800.css';
+
+/* ── Static design tokens → Tailwind utilities (rounded-card, font-*) ─────── */
+@theme {
+	--radius-card: 26px;
+	/* One radius for every interactive chip — icon buttons, selects, steppers,
+	   the footer button. Keeps the control family consistent (the card is the
+	   only surface with its own, larger radius). */
+	--radius-control: 12px;
+	--font-sans: 'Inter Variable', 'Inter', system-ui, -apple-system, sans-serif;
+	--font-mono: 'JetBrains Mono', ui-monospace, 'SF Mono', Menlo, monospace;
+}
+
+/* ── Theme palette → Tailwind colour utilities ────────────────────────────
+   `@theme inline` makes utilities reference the CSS vars below as-is (e.g.
+   `.text-faint { color: var(--faint) }`), so swapping the vars per data-theme
+   re-themes every utility at runtime. */
+@theme inline {
+	--color-bg: var(--bg);
+	--color-fg: var(--fg);
+	--color-faint: var(--faint);
+	--color-accent: var(--accent);
+	--color-on-accent: var(--on-accent);
+
+	--color-text: var(--ctp-text);
+	--color-subtext0: var(--ctp-subtext0);
+	--color-overlay1: var(--ctp-overlay1);
+	--color-overlay2: var(--ctp-overlay2);
+	--color-surface0: var(--ctp-surface0);
+	--color-surface1: var(--ctp-surface1);
+	--color-mantle: var(--ctp-mantle);
+	--color-base: var(--ctp-base);
+	--color-red: var(--ctp-red);
+
+	--color-edge: var(--card-edge);
+	--color-hairline: var(--hairline);
+	--color-control: var(--control);
+	--color-control-hover: var(--control-hover);
+	--color-control-edge: var(--control-edge);
+	--color-track: var(--track);
+	--color-scrim: var(--scrim);
+}
+
+:root {
+	/* golden ratio — used to proportion the hero ring and the transport controls */
+	--phi: 1.618;
+
+	/* accent + the readable ink on top of it — both overwritten at runtime by
+	   the chosen swatch / active theme (see timer.svelte.ts). */
+	--accent: #89b4fa;
+	--on-accent: #11111b;
+
+	/* theme-agnostic semantic aliases (resolve against the active palette) */
+	--bg: var(--ctp-mantle);
+	--fg: var(--ctp-text);
+
+	/* Focus indicator. Decoupled from --accent: a user-chosen accent (esp. the
+	   pale Latte swatches on the light card) can fall below the 3:1 the focus
+	   ring needs (WCAG 1.4.11 / 2.4.7). The foreground ink is theme-aware and
+	   always clears 7:1 against every surface, so the ring is always visible. */
+	--focus: var(--fg);
+}
+
+/* ── Dark theme — Catppuccin Mocha (default) ──────────────────
+   Applies when <html data-theme="dark"> or when no theme is set yet
+   (e.g. before the no-flash startup script runs). */
+:root,
+:root[data-theme='dark'] {
+	--ctp-rosewater: #f5e0dc;
+	--ctp-flamingo: #f2cdcd;
+	--ctp-pink: #f5c2e7;
+	--ctp-mauve: #cba6f7;
+	--ctp-red: #f38ba8;
+	--ctp-maroon: #eba0ac;
+	--ctp-peach: #fab387;
+	--ctp-yellow: #f9e2af;
+	--ctp-green: #a6e3a1;
+	--ctp-teal: #94e2d5;
+	--ctp-sky: #89dceb;
+	--ctp-sapphire: #74c7ec;
+	--ctp-blue: #89b4fa;
+	--ctp-lavender: #b4befe;
+	--ctp-text: #cdd6f4;
+	--ctp-subtext1: #bac2de;
+	--ctp-subtext0: #a6adc8;
+	--ctp-overlay2: #9399b2;
+	--ctp-overlay1: #7f849c;
+	--ctp-overlay0: #6c7086;
+	--ctp-surface2: #585b70;
+	--ctp-surface1: #45475a;
+	--ctp-surface0: #313244;
+	--ctp-base: #1e1e2e;
+	--ctp-mantle: #181825;
+	--ctp-crust: #11111b;
+
+	/* mode colors */
+	--c-short: var(--ctp-green);
+	--c-long: var(--ctp-sky);
+
+	/* chrome built from the text hue at low alpha (light ink on dark) */
+	--card-grad: linear-gradient(180deg, #1e1e2e 0%, #1b1b29 100%);
+	--card-edge: rgba(205, 214, 244, 0.06);
+	--hairline: rgba(205, 214, 244, 0.07);
+	--control: rgba(205, 214, 244, 0.04);
+	--control-hover: rgba(205, 214, 244, 0.08);
+	--control-edge: rgba(205, 214, 244, 0.09);
+	--track: rgba(205, 214, 244, 0.08);
+	--scrim: rgba(10, 10, 18, 0.55);
+	--card-shadow:
+		0 1px 0 rgba(255, 255, 255, 0.03) inset,
+		0 40px 80px -30px rgba(0, 0, 0, 0.7);
+	--panel-shadow: -30px 0 60px -20px rgba(0, 0, 0, 0.6);
+
+	/* subtext0 is the lightest muted tone that still clears WCAG AAA (7:1, at
+	   ~7.4:1 on the card) for small secondary text (labels, captions, hints). */
+	--faint: var(--ctp-subtext0);
+
+	color-scheme: dark;
+}
+
+/* ── Light theme — Catppuccin Latte ───────────────────────────
+   Mocha's official light sibling: same hue names and relationships,
+   retuned for light surfaces so harmony carries across themes. */
+:root[data-theme='light'] {
+	--ctp-rosewater: #dc8a78;
+	--ctp-flamingo: #dd7878;
+	--ctp-pink: #ea76cb;
+	--ctp-mauve: #8839ef;
+	--ctp-red: #d20f39;
+	--ctp-maroon: #e64553;
+	--ctp-peach: #fe640b;
+	--ctp-yellow: #df8e1d;
+	--ctp-green: #40a02b;
+	--ctp-teal: #179299;
+	--ctp-sky: #04a5e5;
+	--ctp-sapphire: #209fb5;
+	--ctp-blue: #1e66f5;
+	--ctp-lavender: #7287fd;
+	--ctp-text: #4c4f69;
+	--ctp-subtext1: #5c5f77;
+	--ctp-subtext0: #6c6f85;
+	--ctp-overlay2: #7c7f93;
+	--ctp-overlay1: #8c8fa1;
+	--ctp-overlay0: #9ca0b0;
+	--ctp-surface2: #acb0be;
+	--ctp-surface1: #bcc0cc;
+	--ctp-surface0: #ccd0da;
+	--ctp-base: #eff1f5;
+	--ctp-mantle: #e6e9ef;
+	--ctp-crust: #dce0e8;
+
+	/* mode colors */
+	--c-short: var(--ctp-green);
+	--c-long: var(--ctp-sky);
+
+	/* chrome built from the text hue at low alpha (dark ink on light) */
+	--card-grad: linear-gradient(180deg, #ffffff 0%, #eff1f5 100%);
+	--card-edge: rgba(76, 79, 105, 0.08);
+	--hairline: rgba(76, 79, 105, 0.09);
+	--control: rgba(76, 79, 105, 0.05);
+	--control-hover: rgba(76, 79, 105, 0.1);
+	--control-edge: rgba(76, 79, 105, 0.13);
+	--track: rgba(76, 79, 105, 0.13);
+	--scrim: rgba(49, 50, 68, 0.28);
+	--card-shadow:
+		0 1px 0 rgba(255, 255, 255, 0.6) inset,
+		0 30px 60px -28px rgba(60, 70, 110, 0.3);
+	--panel-shadow: -30px 0 60px -24px rgba(60, 70, 110, 0.25);
+
+	/* AAA (7:1) for muted text on a near-white card needs near-primary ink:
+	   #4a4d63 clears 7:1 (~7.3:1) even on the card's lightest #eff1f5 stop. */
+	--faint: #4a4d63;
+
+	color-scheme: light;
+}
+
+html,
+body {
+	height: 100%;
+}
+
+body {
+	margin: 0;
+	background: var(--bg);
+	color: var(--fg);
+	font-family: var(--font-sans);
+	-webkit-font-smoothing: antialiased;
+	text-rendering: optimizeLegibility;
+	overflow-x: hidden;
+}
+
+button {
+	cursor: pointer;
+}
+
+/* shared utility: section eyebrow label */
+@utility eyebrow {
+	font-size: 11px;
+	font-weight: 600;
+	letter-spacing: 0.13em;
+	text-transform: uppercase;
+	color: var(--faint);
+}
+
+/* Secondary control surface — the bordered chip shared by every icon button and
+   the panel close. Centralized so radius, fill, ink and hover stay identical
+   across the header, the card and the settings panel. Pair with a size-* class. */
+@utility control-btn {
+	display: grid;
+	place-items: center;
+	border-radius: var(--radius-control);
+	border: 1px solid var(--control-edge);
+	background: var(--control);
+	color: var(--ctp-overlay2);
+	transition:
+		background-color 0.2s ease,
+		border-color 0.2s ease,
+		color 0.2s ease;
+	&:hover,
+	&:focus-visible {
+		background: var(--control-hover);
+		color: var(--ctp-text);
+	}
+}
+
+/* Quiet variant of control-btn — no border/fill until hover. For a de-emphasized
+   action sitting next to a stronger one (e.g. the in-panel close beside the
+   floating dismiss). Shares the same radius, ink and motion. */
+@utility control-btn-ghost {
+	display: grid;
+	place-items: center;
+	border-radius: var(--radius-control);
+	color: var(--ctp-overlay2);
+	transition:
+		background-color 0.2s ease,
+		color 0.2s ease;
+	&:hover,
+	&:focus-visible {
+		background: var(--control);
+		color: var(--ctp-text);
+	}
+}
+
+/* WCAG 2.5.5 (Target Size, AAA): expand a control's pointer/touch target to the
+   44×44 CSS-px minimum without changing its visual size. The transparent
+   pseudo-element is part of the control, so it activates the same control;
+   min-*: 100% keeps already-large controls from shrinking. */
+.tap-target {
+	position: relative;
+}
+.tap-target::before {
+	content: '';
+	position: absolute;
+	top: 50%;
+	left: 50%;
+	width: 44px;
+	height: 44px;
+	min-width: 100%;
+	min-height: 100%;
+	transform: translate(-50%, -50%);
+}
+
+:focus-visible {
+	outline: 2px solid var(--focus);
+	outline-offset: 2px;
+	border-radius: 6px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+	* {
+		animation-duration: 0.001ms !important;
+		transition-duration: 0.001ms !important;
+	}
+}

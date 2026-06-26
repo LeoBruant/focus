@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="en">
+	<head>
+		<meta charset="utf-8" />
+		<meta name="viewport" content="width=device-width, initial-scale=1" />
+		<meta name="theme-color" content="#181825" />
+		<link rel="icon" href="%sveltekit.assets%/favicon.svg" type="image/svg+xml" />
+		<link rel="icon" href="%sveltekit.assets%/favicon.ico" sizes="32x32" />
+		<link rel="apple-touch-icon" href="%sveltekit.assets%/apple-touch-icon.png" />
+		<link rel="manifest" href="%sveltekit.assets%/site.webmanifest" />
+		<title>Focus.</title>
+		<script>
+			// Resolve the theme before first paint so there is no light/dark flash.
+			// Mirrors src/lib/appearance.svelte.ts (storage key + resolution rules).
+			(function () {
+				try {
+					var pref = localStorage.getItem('focus.theme');
+					var theme = pref;
+					if (theme !== 'light' && theme !== 'dark') {
+						var prefersLight = globalThis.matchMedia('(prefers-color-scheme: light)').matches;
+						theme = prefersLight ? 'light' : 'dark';
+					}
+					document.documentElement.dataset.theme = theme;
+					var meta = document.querySelector('meta[name="theme-color"]');
+					if (meta) meta.setAttribute('content', theme === 'light' ? '#e6e9ef' : '#181825');
+
+					// Resolve locale + text direction before first paint so RTL (e.g.
+					// Arabic) users don't flash an LTR layout. Mirrors detectLocale() in
+					// src/lib/i18n.svelte.ts (storage key 'focus.locale'); keep `supported`
+					// and `rtl` in sync with the compiled Paraglide locales.
+					var supported = ['en', 'ar', 'es', 'fr', 'hi', 'zh'];
+					var rtl = ['ar'];
+					var saved = localStorage.getItem('focus.locale');
+					var locale = supported.indexOf(saved) !== -1 ? saved : null;
+					if (!locale) {
+						var nav = (navigator.language || '').slice(0, 2).toLowerCase();
+						locale = supported.indexOf(nav) !== -1 ? nav : 'en';
+					}
+					document.documentElement.lang = locale;
+					document.documentElement.dir = rtl.indexOf(locale) !== -1 ? 'rtl' : 'ltr';
+				} catch (err) {
+					// Storage/matchMedia unavailable — CSS falls back to the dark default.
+				}
+			})();
+		</script>
+		%sveltekit.head%
+	</head>
+	<body data-sveltekit-preload-data="hover">
+		<div style="display: contents">%sveltekit.body%</div>
+	</body>
+</html>
