@@ -51,6 +51,7 @@
 	"trustedDependencies": ["esbuild"],
 	"type": "module",
 	"dependencies": {
+		"@vercel/analytics": "^2.0.1",
 		"bits-ui": "^2.18.1"
 	}
 }
